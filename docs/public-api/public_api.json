@@ -4449,7 +4449,7 @@
 		"BustleWyrdBridge": {
 			"addon": "bustle_wyrd",
 			"constants": {
-				"WYRD_VERSION": "const WYRD_VERSION = \"1.0.2\"",
+				"WYRD_VERSION": "const WYRD_VERSION = \"1.0.3\"",
 				"WYRD_VERSION_FILE": "const WYRD_VERSION_FILE = \"res://addons/wyrd/VERSION\""
 			},
 			"extends": "RefCounted",
