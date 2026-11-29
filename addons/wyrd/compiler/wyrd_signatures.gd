@@ -66,6 +66,16 @@ const _BUILTINS: PackedStringArray = [
 	"chance(p:float)->bool",
 ]
 
+## Built-in names that compile and have no reader.
+const NO_READER: PackedStringArray = [
+	"exists",
+	"attr",
+	"role",
+	"quest",
+	"stage",
+	"seen",
+]
+
 var _funs: Dictionary = {}
 
 

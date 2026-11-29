@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 - 2026-11-28
+
+- **Fixed:** A condition that compares a bool with another type returns false, with no script error.
+- **Added:** `W_BUILTIN_NO_READER` when content calls `exists`, `attr`, `role`, `quest`, `stage`, or `seen`. Those names are reserved and have no reader, so the call returns false.
 
 ## 1.0.1 - 2026-11-04
 
