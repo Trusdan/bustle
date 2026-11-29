@@ -101,7 +101,8 @@ func test_good_work_is_promoted_after_the_review_days() -> void:
 	assert_eq(_roster.schedule_of(&"agent_a").wages[&"work"], 15, "the new rank's wage on the career block")
 	var facts := {}
 	_careers.fill_inputs(&"agent_a", facts)
-	assert_eq(facts, {BustleCareers.PROMOTION_GRANTED: true})
+	assert_eq(facts, {BustleCareers.PROMOTION_GRANTED: true, BustleCareers.HAS_PROMOTION_PATH: true,
+		BustleCareers.NO_PROMOTION_PATH: false})
 
 
 func test_a_promotion_completes_the_ambition_to_be_promoted() -> void:
@@ -109,7 +110,7 @@ func test_a_promotion_completes_the_ambition_to_be_promoted() -> void:
 	var personality := BustlePersonality.new()
 	personality.set_slider(&"diligence", 100.0)
 	var ambitions := BustleAmbitions.new(&"agent_a", BustleAmbitionConfig.new())
-	assert_eq(ambitions.update(0, personality, {"has_role": true})["id"], "get_promoted")
+	assert_eq(ambitions.update(0, personality, {"has_role": true, "has_promotion_path": true})["id"], "get_promoted")
 	_days(&"agent_a", 0, 3, _mood(90.0))
 	var facts := {"has_role": true}
 	_careers.fill_inputs(&"agent_a", facts)
@@ -118,7 +119,7 @@ func test_a_promotion_completes_the_ambition_to_be_promoted() -> void:
 	_days(&"agent_a", 3, 3, _mood(0.0))
 	facts = {}
 	_careers.fill_inputs(&"agent_a", facts)
-	assert_true(facts.is_empty(), "only until the next review")
+	assert_eq(facts, {BustleCareers.HAS_PROMOTION_PATH: true, BustleCareers.NO_PROMOTION_PATH: false}, "only until the next review")
 
 
 func test_a_refusing_hook_keeps_the_rank() -> void:
@@ -136,7 +137,7 @@ func test_a_refusing_hook_keeps_the_rank() -> void:
 	assert_eq(_roster.schedule_of(&"agent_a").wages[&"work"], 8)
 	var facts := {}
 	_careers.fill_inputs(&"agent_a", facts)
-	assert_true(facts.is_empty())
+	assert_eq(facts, {BustleCareers.HAS_PROMOTION_PATH: true, BustleCareers.NO_PROMOTION_PATH: false})
 
 
 func test_no_promotion_past_the_top_or_without_the_next_ranks_skill() -> void:

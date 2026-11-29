@@ -108,7 +108,7 @@ A new window starts after every review. After a change of rank, it starts the ne
 - **Refusing delays the change.** A refusing hook leaves the rank as it is, the next window starts at once, and the hook is asked again after that window if the agent is still due.
 - **The hook only answers.** It must not change careers itself (`assign`, `end` or a change of role); make such changes after `update` returns.
 
-**Ambitions.** `fill_inputs(id, inputs)` sets the fact `promotion_granted` from a granted promotion until the agent's next review, so the `get_promoted` ambition completes.
+**Ambitions.** `fill_inputs(id, inputs)` sets the fact `promotion_granted` from a granted promotion until the agent's next review, so the `get_promoted` ambition completes. On every call it also sets `has_promotion_path` (experimental) to whether the agent has a career with a rank above its own (`has_promotion_path(id)`; the next rank's skill minimum doesn't count), and `no_promotion_path` to the opposite, so `get_promoted` is only given with a rank to reach and ends as moot at the top rank or when the career ends ([ambitions.md](ambitions.md)).
 
 **Signals.**
 

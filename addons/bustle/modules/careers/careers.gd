@@ -46,6 +46,13 @@ const POOR_REVIEW := &"poor_review"
 const STEADY := &"steady"
 ## The fact [method fill_inputs] sets after a granted promotion.
 const PROMOTION_GRANTED := &"promotion_granted"
+## The fact [method fill_inputs] sets while the agent has a next rank to be promoted to
+## ([method has_promotion_path]).
+## @experimental: Added after 1.0; it may be frozen in a later minor release.
+const HAS_PROMOTION_PATH := &"has_promotion_path"
+## The fact [method fill_inputs] sets while the agent has no next rank: no career, or the top rank.
+## @experimental: Added after 1.0; it may be frozen in a later minor release.
+const NO_PROMOTION_PATH := &"no_promotion_path"
 
 ## The jobs and routines careers rank. Required.
 var roster: BustleScheduleRoster
@@ -302,11 +309,28 @@ func reset_window(id: StringName) -> bool:
 	return true
 
 
+## True when [param id] has a career and its track has a rank above the agent's current one. The
+## next rank's skill minimum doesn't count here: a review still needs it before a promotion is
+## granted ([method can_hold]). False with no career (a job with no track) or at the top rank.
+## @experimental: Added after 1.0; it may be frozen in a later minor release.
+func has_promotion_path(id: StringName) -> bool:
+	var info: Dictionary = _careers.get(id, {})
+	if info.is_empty():
+		return false
+	var def: BustleCareerDef = _defs[info["career"]]
+	return def.rank_index(info["rank"]) + 1 < def.ranks.size()
+
+
 ## Sets [constant PROMOTION_GRANTED] to true in [param inputs] (an ambition's facts) from a granted
-## promotion of [param id] until its next review, so an ambition to be promoted completes.
+## promotion of [param id] until its next review, so an ambition to be promoted completes. Also
+## sets [constant HAS_PROMOTION_PATH] to [method has_promotion_path] and [constant NO_PROMOTION_PATH]
+## to its opposite, both on every call, so a reused dictionary never keeps a stale path.
 func fill_inputs(id: StringName, inputs: Dictionary) -> void:
 	if bool(_careers.get(id, {}).get("promoted", false)):
 		inputs[PROMOTION_GRANTED] = true
+	var path := has_promotion_path(id)
+	inputs[HAS_PROMOTION_PATH] = path
+	inputs[NO_PROMOTION_PATH] = not path
 
 
 ## Every career as plain data:

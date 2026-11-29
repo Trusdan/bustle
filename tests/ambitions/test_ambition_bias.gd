@@ -144,7 +144,7 @@ func test_settling_a_feud_aims_at_the_rival_and_never_at_violence() -> void:
 
 func test_seven_days_each_template_favours_its_goals() -> void:
 	var cases := [[&"save_money", {&"greed": 90.0}, {"wallet": 0.0}, &"work", &""],
-		[&"get_promoted", {&"diligence": 90.0}, {"has_role": true}, &"work", &""],
+		[&"get_promoted", {&"diligence": 90.0}, {"has_role": true, "has_promotion_path": true}, &"work", &""],
 		[&"court_someone", {&"sociability": 90.0}, {}, &"visit", &"liked"],
 		[&"settle_feud", {&"honesty": 90.0}, {}, &"help", &"foe"],
 		[&"leave_settlement", {&"curiosity": 90.0}, {}, &"explore", &""]]

@@ -31,7 +31,7 @@ The defaults, all configurable:
 | Template | Weights | Eligible | Done | Moot |
 | --- | --- | --- | --- | --- |
 | `save_money` | greed 1.0, diligence 0.4 | greed ≥ 50 | `wallet` ≥ 2000 | |
-| `get_promoted` | diligence 1.0, boldness 0.4 | `has_role` | `promotion_granted` | `role_lost` |
+| `get_promoted` | diligence 1.0, boldness 0.4 | `has_promotion_path` | `promotion_granted` | `role_lost`, `no_promotion_path` |
 | `court_someone` | sociability 1.0, boldness 0.3 | `has_court_target` | `court_opinion` ≥ 75 and `court_friend` | `court_target_gone` |
 | `settle_feud` | honesty 1.0, sociability 0.4 | `has_rival` | `rival_opinion` ≥ 50 and `rival_cleared`, or `feud_settled` | `rival_gone` |
 | `leave_settlement` | curiosity 0.8, boldness 0.6, greed −0.3 | | `left_settlement` | `cannot_leave` |
@@ -43,7 +43,7 @@ Default boosts, also configurable:
 | Template | Boosts |
 | --- | --- |
 | `save_money` | `work` ×1.5, `trade` ×1.3 |
-| `get_promoted` | `work` ×1.5 |
+| `get_promoted` | `work` ×1.5, `train` ×2, toward any option |
 | `court_someone` | `visit`, `converse`, `gift` ×2, toward `court_target` |
 | `settle_feud` | `help`, `gift`, `converse` ×2, toward `rival` |
 | `leave_settlement` | `explore` ×1.5 |
@@ -51,6 +51,17 @@ Default boosts, also configurable:
 | `open_business` | `work` ×1.5, `trade` ×1.3, toward any option |
 
 `save_money`'s 2000 is abstract units; a host sets real amounts. A host that doesn't want anyone leaving turns `leave_settlement` off.
+
+## Getting promoted
+
+`get_promoted` is an aim to reach the next rank of a career (`docs/careers.md`). The careers module fills all three of its facts: call `careers.fill_inputs(id, inputs)` before `update`.
+
+- **Eligible:** `has_promotion_path`, which is true while the agent has a career and its track has a rank above the current one (`BustleCareers.has_promotion_path(id)`). A job with no career is not enough. The next rank's skill minimum isn't needed to be given the aim; it still has to be met before a review grants the promotion, so a low skill stalls the aim rather than ending it.
+- **Done:** on each granted promotion (`promotion_granted`). After the cooldown (7 days by default) it can be given again, toward the rank after that, while the agent is still eligible.
+- **Moot:** `no_promotion_path`, the opposite of the path fact: the agent is at the top rank, or its career has ended (including when it lost the job's role). A host's own `role_lost` still ends it too. An agent given the aim before this rule, with no path now, ends it as moot at its next update. A promotion to the top rank completes the aim first; it isn't given again after that.
+- **Boosts:** `work` ×1.5 and `train` ×2, toward any option. There is no progress input.
+
+Bustle grants nothing here: whether a promotion happens is still the careers review and the host's `review_hook`.
 
 ## Learning a trade
 
