@@ -238,6 +238,20 @@ Every number passed the gate. LIGHT was over its 0.3 ms budget in one 1.1 run (0
 - the board's refusal: about 6 µs;
 - the aspiration award: about 1 µs.
 
+Since then, the crime watch indexes its records by item, so the trace queries no longer sort and scan every record on each call. `stolen_goods_held_by` asks the property port about each traced item once, not once per record. The results and their order are unchanged. `bench/crime_trace_bench.gd` times the two queries alone on this town: report only, with no budget, and not part of `tools/perf_bench.sh` or the gate:
+
+```bash
+godot --headless --path . -s res://bench/crime_trace_bench.gd   # [-- --rounds=50 --seed=1]
+```
+
+Measured (2026-11-29, Godot 4.7.2 headless, Linux cloud machine, 2 vCPU Intel Xeon @ 2.10 GHz, seed 1, 50 rounds, median of three runs each), per agent think:
+
+| Query | Before the index | With it |
+| --- | --- | --- |
+| `deed_of_item` | 12.0 µs | 1.5 µs |
+| `stolen_goods_held_by` | 55.6 µs | 26.9 µs |
+| Both | 67.7 µs | 28.4 µs |
+
 ## Reference machine
 
 **The reference machine is a GitHub-hosted `windows-latest` runner,** run by `.github/workflows/perf-windows.yml`. The maintainer's PC is no longer needed: anyone with access to the repository can start a reference run.
