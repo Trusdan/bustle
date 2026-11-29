@@ -12,7 +12,8 @@ extends RefCounted
 ## ([code]STATE_VERSION[/code], or the society's [code]SCHEMA[/code]) is a save-format change and is reported, not failed: the policy
 ## requires [code]import_state()[/code] to migrate the older shape.
 ## A new value of [code]BustleInfo.VERSION[/code] (the release's own version string) is a release,
-## not an API change: it is reported as a note, not failed.
+## not an API change: it is reported as a note, not failed. The Wyrd bridge's pin,
+## [code]BustleWyrdBridge.WYRD_VERSION[/code], follows the same rule.
 ##
 ## A Callable hook's call ([code]func(...) -> T[/code], from its doc comment) is part of its
 ## flattened signature: a changed call, or a call dropped from the doc comment, is a signature
@@ -25,6 +26,10 @@ const SAVE_VERSION: String = "STATE_VERSION"
 const SAVE_VERSIONS: Array[String] = [SAVE_VERSION, "SCHEMA"]
 ## The constant that holds the release's version: a new value of it is a note, not a break.
 const RELEASE_VERSION: String = "BustleInfo.VERSION"
+## The constant that holds the Wyrd release the bridge is pinned to: a new value is a note too.
+const WYRD_PIN: String = "BustleWyrdBridge.WYRD_VERSION"
+## The version constants whose new x.y.z value is a note, and how each note names it.
+const VERSION_NOTES: Dictionary = {RELEASE_VERSION: "release version", WYRD_PIN: "Wyrd bridge pin"}
 
 
 ## The comparison: [code]breaking[/code] (fails the check), [code]deprecated[/code] (breaking
@@ -63,9 +68,11 @@ static func compare(baseline: Dictionary, current: Dictionary, deprecations: Var
 				(result["notes"] as Array).append("%s: save format raised (%s -> %s); import_state() must still read the older shape" % [
 					symbol, old[symbol], new[symbol]])
 				continue
-			if symbol == RELEASE_VERSION and _is_release_version(str(old[symbol])) and _is_release_version(str(new[symbol])):
-				(result["notes"] as Array).append("%s: release version changed (%s -> %s)" % [symbol,
-					_release_value(str(old[symbol])), _release_value(str(new[symbol]))])
+			var constant: String = symbol.get_slice(".", 1)
+			if VERSION_NOTES.has(symbol) and _is_release_version(str(old[symbol]), constant) \
+					and _is_release_version(str(new[symbol]), constant):
+				(result["notes"] as Array).append("%s: %s changed (%s -> %s)" % [symbol, VERSION_NOTES[symbol],
+					_release_value(str(old[symbol]), constant), _release_value(str(new[symbol]), constant)])
 				continue
 			if _first_call(str(old[symbol]), str(new[symbol])):
 				(result["notes"] as Array).append("%s: call recorded: %s" % [symbol,
@@ -186,16 +193,17 @@ static func _held_back(symbol: String, since: String, version: String, how: Stri
 	return ""
 
 
-# True when [param line] is the release version's flattened signature with an x.y.z value:
-# [code]const VERSION = "1.2.3"[/code] and nothing else.
-static func _is_release_version(line: String) -> bool:
-	if not (line.begins_with("const VERSION = \"") and line.ends_with("\"")):
+# True when [param line] is the flattened signature of the version constant [param constant] with
+# an x.y.z value: [code]const VERSION = "1.2.3"[/code] and nothing else.
+static func _is_release_version(line: String, constant: String) -> bool:
+	var prefix: String = "const %s = \"" % constant
+	if not (line.begins_with(prefix) and line.ends_with("\"")):
 		return false
-	return not _semver(_release_value(line)).is_empty()
+	return not _semver(_release_value(line, constant)).is_empty()
 
 
-static func _release_value(line: String) -> String:
-	return line.trim_prefix("const VERSION = \"").trim_suffix("\"")
+static func _release_value(line: String, constant: String) -> String:
+	return line.trim_prefix("const %s = \"" % constant).trim_suffix("\"")
 
 
 static func _gone(symbol: String, current: Dictionary) -> String:

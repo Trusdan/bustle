@@ -69,6 +69,7 @@ A signature change goes the same way: add the new form, deprecate the old one, a
 - CI also runs `tools/save_fixtures.sh --check`: the golden save fixtures of each release must be exactly what that tag writes, and `tests/save/test_save_fixtures.gd` loads every one into the current code ([saves.md](../saves.md)).
 - It **notes** a raised `STATE_VERSION` (or the society's `SCHEMA`) as a save-format change, so a reviewer can confirm that `import_state()` still reads the older shape.
 - It **notes** a new value of `BustleInfo.VERSION` (an `x.y.z` string) as a release, not an API change. Any other constant's new value is a signature change.
+- The Wyrd bridge pin, `BustleWyrdBridge.WYRD_VERSION`, follows the same rule as `BustleInfo.VERSION`: a new `x.y.z` value is a note, while a changed name or type, or a value that isn't `x.y.z`, still fails (`tests/api/test_public_api_wyrd_pin.gd`).
 
 ```bash
 tools/public_api.sh --check                   # against the committed manifest
