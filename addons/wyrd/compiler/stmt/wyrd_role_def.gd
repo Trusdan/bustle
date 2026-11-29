@@ -55,7 +55,8 @@ static func compile_eligibility(
 	diagnostics: WyrdDiagnostics,
 	source_path: String,
 	line: int,
-	col: int
+	col: int,
+	signatures: WyrdSignatures = null
 ) -> WyrdCompiledCondition:
 	var body := text.strip_edges()
 	if body.is_empty():
@@ -70,7 +71,7 @@ static func compile_eligibility(
 		col,
 		WyrdCondition.CONTEXT_WAIT,
 		WyrdCondition.MINUTES_PER_DAY,
-		null,
+		signatures,
 		true,
 		&"",
 		{},

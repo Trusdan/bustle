@@ -6,6 +6,7 @@ extends RefCounted
 ## @experimental
 ## Conditions reuse [WyrdCondition]. Prose reuses [WyrdInterp].
 ## The statement grammar is draft, not frozen. See [code]docs/statements-draft.md[/code].
+## [param signatures] on [method compile] is the table for calls. Null keeps the built-ins.
 
 const _WAIT := WyrdCondition.CONTEXT_WAIT
 const _STORY := WyrdCondition.CONTEXT_STORYLET
@@ -57,13 +58,14 @@ func compile(
 	source: WyrdSource,
 	tree: WyrdNode,
 	diagnostics: WyrdDiagnostics,
-	events: Dictionary = {}
+	events: Dictionary = {},
+	signatures: WyrdSignatures = null
 ) -> WyrdFileDef:
 	_lines = source.text.split("\n")
 	_diagnostics = diagnostics
 	_schema = tree.schema if tree.schema != null else WyrdFactSchema.new()
 	_path = source.path
-	_signatures = WyrdSignatures.new()
+	_signatures = signatures if signatures != null else WyrdSignatures.new()
 	_line_ids = {}
 	line_sites = []
 	_line_owner = ""
@@ -773,7 +775,7 @@ func _role_field(node: WyrdNode, role: WyrdRoleDef, field: String) -> void:
 			role.scope_id = String(parsed["id"])
 		"eligibility":
 			role.eligibility_text = text
-			role.eligibility = WyrdRoleDef.compile_eligibility(text, _schema, _diagnostics, _path, line, col)
+			role.eligibility = WyrdRoleDef.compile_eligibility(text, _schema, _diagnostics, _path, line, col, _signatures)
 			if role.eligibility != null:
 				WyrdStmtSpan.add_reads(role.reads, role.eligibility.reads)
 		"default_holder":

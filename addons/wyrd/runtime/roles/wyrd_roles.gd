@@ -445,7 +445,7 @@ func define(
 	var cond: WyrdCompiledCondition = null
 	if not elig.is_empty():
 		var diags := WyrdDiagnostics.new()
-		cond = WyrdRoleDef.compile_eligibility(elig, _schema(), diags, "define", 1, 1)
+		cond = WyrdRoleDef.compile_eligibility(elig, _schema(), diags, "define", 1, 1, _compile_signatures())
 		if diags.has_errors():
 			push_error("WyrdRoles.define: %s" % diags.items[0].message)
 			return
@@ -1780,6 +1780,12 @@ func _schema() -> WyrdFactSchema:
 	return WyrdFactSchema.new()
 
 
+func _compile_signatures() -> WyrdSignatures:
+	if runtime == null:
+		return null
+	return runtime._function_signatures()
+
+
 func _recompile_eligibility() -> void:
 	var schema := _schema()
 	for role in _defs.keys():
@@ -1789,7 +1795,7 @@ func _recompile_eligibility() -> void:
 			spec["eligibility_cond"] = null
 			continue
 		var diags := WyrdDiagnostics.new()
-		var compiled := WyrdRoleDef.compile_eligibility(text, schema, diags, "save", 1, 1)
+		var compiled := WyrdRoleDef.compile_eligibility(text, schema, diags, "save", 1, 1, _compile_signatures())
 		if diags.has_errors():
 			push_error("WyrdRoles: eligibility for \"%s\" did not recompile" % String(role))
 			spec["eligibility_cond"] = null

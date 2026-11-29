@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 - 2026-11-29
+
+- **Fixed:** Host functions registered with `register_function` before `load_content` compile. Each call is checked for argument count and type the same way a built-in is. Content already loaded is not recompiled. A name that is not registered is still `E_UNKNOWN_FUNCTION`.
+- Built-in names cannot be registered, including the reserved names `exists`, `attr`, `role`, `quest`, `stage`, and `seen`. `register_function` returns false. Those six names still warn `W_BUILTIN_NO_READER`, and a content call of one still returns false.
+- The next `load_content` sees every function registered so far. `WyrdRoles.define` and the eligibility recompile on `load_state` use the same set.
+- `wyrd check` knows only built-ins. A host function name is `E_UNKNOWN_FUNCTION` there, including with `--strict`. Content that does not call a host function checks as before.
+
 ## 1.0.2 - 2026-11-28
 
 - **Fixed:** A condition that compares a bool with another type returns false, with no script error.
