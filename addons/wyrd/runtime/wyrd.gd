@@ -242,7 +242,7 @@ func register_adapter(base: Script, adapter: RefCounted) -> void:
 	_runtime.register_adapter(base, adapter)
 
 
-## Registers a content callable. Returns false when the callable is missing or the name is already used.
+## Registers a host callable. Returns false when the callable is missing or the name is already used. [code]exists[/code], [code]attr[/code], [code]role[/code], [code]quest[/code], [code]stage[/code], and [code]seen[/code] are reserved and have no reader.
 func register_function(name: StringName, fn: Callable, arg_types: Array, return_type: StringName) -> bool:
 	return _runtime.register_function(name, fn, arg_types, return_type)
 

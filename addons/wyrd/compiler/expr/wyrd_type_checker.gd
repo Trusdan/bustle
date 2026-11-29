@@ -285,6 +285,12 @@ func _call(node: WyrdExprNode) -> void:
 			if arg.a != null:
 				_check(arg.a, &"")
 		return
+	if WyrdSignatures.NO_READER.has(node.text):
+		_warn(
+			WyrdDiagnostic.W_BUILTIN_NO_READER,
+			"\"%s\" has no reader in Wyrd 1.0.x, so this call always returns false" % node.text,
+			node
+		)
 	if node.text == "chance":
 		uses_chance = true
 		if context == _WAIT:

@@ -11,6 +11,10 @@ All notable changes to Bustle. The format follows [Keep a Changelog](https://kee
 - An opt-in 1.1 load on the perf bench: `tools/perf_bench.sh --load 1.1` runs the population bench with the hooks added after 1.0 called each time an agent thinks (`bench/population_1_1_bench.gd`: ambitions with `learn_trade` and `open_business`, the aspiration cap, careers by period, the crime trace, the board's capacity refusal and release, and the health goals). It runs against the same budgets and gate, and every line is labelled `1.1 load`. Without `--load`, the bench is unchanged. See `docs/perf.md`.
 - The perf reference run moves to a GitHub-hosted `windows-latest` runner (`.github/workflows/perf-windows.yml`), in place of the maintainer's PC. It runs the perf bench five times with the default load and five times with the opt-in 1.1 load. The job summary shows the median, lowest and highest of each gated number against the budgets (`bench/perf_median.gd`), and the raw results are kept as an artifact. It runs on demand and on pull requests that touch the benches, the perf docs or the addon. It fails on a default-load median over budget but isn't a required check. The budgets are unchanged. See `docs/perf.md`.
 
+### Changed
+
+- The Wyrd bridge now targets Wyrd 1.0.2 (`BustleWyrdBridge.WYRD_VERSION`), still as an exact match. The test-only vendored Wyrd copy moved to v1.0.2. No Bustle API changes.
+
 ## [1.1.0] - 2026-11-23
 
 The first minor release on the stable API. Everything new is opt-in, and a 1.0.0 host that turns nothing on runs exactly as before: careers can be reviewed by host-defined period and their review window reset after a break, stolen goods stay traceable after they change hands, aspiration points can be capped, work can name minimum health capacities, and the health module gains three goals (seek care, rest when sick, fetch a healer). The demo gains a small room set and an opt-in demo of these hooks, releases gain an example-project zip, and six members that were experimental are now frozen. New API is `@experimental` ([docs/public-api/PUBLIC_API.md](docs/public-api/PUBLIC_API.md)). Nothing is random.

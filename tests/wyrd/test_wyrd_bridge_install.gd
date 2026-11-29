@@ -35,7 +35,7 @@ class _OtherWyrd:
 	extends RefCounted
 
 	func get_version() -> String:
-		return "1.0.2"
+		return "1.0.1"
 
 
 ## A mood for the dialogue facts.

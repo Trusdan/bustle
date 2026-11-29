@@ -16,8 +16,8 @@ A generic addon for living non-player populations in Godot: the people of a plac
 | `addons/bustle/ports/` | The interfaces a host project implements to connect Bustle to its world: each port's contract, a minimal implementation and common mistakes are in [docs/ports.md](docs/ports.md), and [docs/host-walkthrough.md](docs/host-walkthrough.md) connects the clock, world and roles from an empty project. |
 | `addons/bustle/debug/` | Tools for inspecting a running population. |
 | `addons/bustle/modules/` | Optional features, each usable on its own. `perception/`: senses for every actor ([docs/perception.md](docs/perception.md)). `needs_mood/`: mood, thoughts and mental states ([docs/mood.md](docs/mood.md)). `ambitions/`: long-term aims ([docs/ambitions.md](docs/ambitions.md)). |
-| `addons/bustle_wyrd/` | Optional bridge to the [Wyrd](https://github.com/Trusdan/wyrd) narrative engine, pinned to Wyrd 1.0.1. |
-| `addons/wyrd/` | A test-only copy of Wyrd 1.0.1 for the bridge tests (`tools/wyrd-pin.env`). Not part of a release. |
+| `addons/bustle_wyrd/` | Optional bridge to the [Wyrd](https://github.com/Trusdan/wyrd) narrative engine, pinned to Wyrd 1.0.2. |
+| `addons/wyrd/` | A test-only copy of Wyrd 1.0.2 for the bridge tests (`tools/wyrd-pin.env`). Not part of a release. |
 | `addons/gut/` | Vendored [GUT](https://github.com/bitwes/Gut) 9.7.1, for the tests only. |
 | `demo/` | A small neutral demo: the house and colony scenes and a headless harness ([demo/README.md](demo/README.md)). |
 | `examples/village/` | A small standalone example project: four villagers with needs, jobs from roles, a mood, skills and room thoughts, in a visible scene. It uses the public API only. Run `tools/example.sh` first to copy the addon in ([examples/village/README.md](examples/village/README.md)). |
@@ -28,7 +28,7 @@ A generic addon for living non-player populations in Godot: the people of a plac
 
 ## Install
 
-Copy `addons/bustle/` into your project's `addons/` folder and enable **Bustle** under Project Settings → Plugins. If you also use Wyrd 1.0.1, you can copy `addons/bustle_wyrd/` too, and install it on a society (see `docs/wyrd-bridge.md`).
+Copy `addons/bustle/` into your project's `addons/` folder and enable **Bustle** under Project Settings → Plugins. If you also use Wyrd 1.0.2, you can copy `addons/bustle_wyrd/` too, and install it on a society (see `docs/wyrd-bridge.md`).
 
 ## Develop
 

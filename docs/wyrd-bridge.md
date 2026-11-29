@@ -6,7 +6,7 @@ Bustle's core never refers to the bridge, and Wyrd never refers to Bustle. The b
 
 ## The pinned release
 
-The bridge is written for exactly one Wyrd release, `BustleWyrdBridge.WYRD_VERSION` (1.0.1).
+The bridge is written for exactly one Wyrd release, `BustleWyrdBridge.WYRD_VERSION` (1.0.2).
 
 - `BustleWyrdBridge.is_supported()` is true only when `res://addons/wyrd/VERSION` is that release.
 - `BustleWyrdBridge.supports(wyrd)` is true only when the Wyrd object you pass reports it through `get_version()`.
