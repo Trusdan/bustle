@@ -103,6 +103,9 @@ var where: Callable = Callable()
 var travel_gear: StringName = &"hurry"
 
 var _records: Dictionary[int, Dictionary] = {}
+# Item id → the ids of every record of that item, ascending. Kept in step with [member _records]
+# (a theft adds one, [method prune] removes them, [method import_state] rebuilds it), and never saved.
+var _by_item: Dictionary[StringName, Array] = {}
 var _errands: Array[Dictionary] = []
 var _next_id: int = 1
 
@@ -191,8 +194,8 @@ func stolen_goods_of(agent: StringName) -> Array[Dictionary]:
 func deed_of_item(item: StringName) -> Dictionary:
 	if item == &"":
 		return {}
-	for id: int in _sorted_ids():
-		if StringName(_records[id]["item"]) == item and _is_open_deed(_records[id]):
+	for id: int in _by_item.get(item, []):
+		if _is_open_deed(_records[id]):
 			return record(id)
 	return {}
 
@@ -215,11 +218,19 @@ func stolen_goods_held_by(agent: StringName) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if agent == &"":
 		return out
-	for id: int in _sorted_ids():
-		var row := _records[id]
-		if StringName(row["owner_id"]) != agent and not row.has("recovered_at") \
-				and crime.society.ports.property.owner_of(StringName(row["item"])) == agent:
-			out.append(record(id))
+	# Each traced item's owner is asked once, not once per record of it.
+	var property := crime.society.ports.property
+	var ids: Array[int] = []
+	for item: StringName in _by_item:
+		if property.owner_of(item) != agent:
+			continue
+		for id: int in _by_item[item]:
+			var row := _records[id]
+			if StringName(row["owner_id"]) != agent and not row.has("recovered_at"):
+				ids.append(id)
+	ids.sort()
+	for id: int in ids:
+		out.append(record(id))
 	return out
 
 
@@ -365,6 +376,7 @@ func prune(before_minute: int) -> Array[Dictionary]:
 			continue
 		out.append(record(id))
 		_records.erase(id)
+		_unindex(row)
 	return out
 
 
@@ -389,6 +401,7 @@ func import_state(saved: Variant) -> bool:
 	if not errands is Array or not (errands as Array).all(func(e: Variant) -> bool: return _valid_errand(e, staged)):
 		return false
 	_records = staged
+	_reindex()
 	_next_id = int(saved["next_id"])
 	_errands.assign((errands as Array).duplicate(true))
 	return true
@@ -416,6 +429,7 @@ func _on_theft(thief: StringName, owner_id: StringName, item: StringName, circum
 		"place": String(place), "at": now, "witnesses": witnesses, "known_by": [], "decisions": {}, "reporters": [],
 		"deed": witnesses.is_empty(), "found_at": -1}
 	_records[_next_id] = row
+	_index(row)
 	_next_id += 1
 	for witness: String in witnesses:
 		_learn(row, StringName(witness))
@@ -542,6 +556,30 @@ static func _is_open_deed(row: Dictionary) -> bool:
 # The minute of a record's last event: the theft, its deed found, or its deed recovered.
 static func _last_event(row: Dictionary) -> int:
 	return maxi(maxi(int(row["at"]), int(row["found_at"])), int(row.get("recovered_at", -1)))
+
+
+# Adds [param row] to [member _by_item]. Ids only grow, so appending keeps each list ascending.
+func _index(row: Dictionary) -> void:
+	var item := StringName(row["item"])
+	if not _by_item.has(item):
+		_by_item[item] = [] as Array[int]
+	(_by_item[item] as Array[int]).append(int(row["id"]))
+
+
+# Takes [param row] out of [member _by_item], dropping its item once it has no records left.
+func _unindex(row: Dictionary) -> void:
+	var item := StringName(row["item"])
+	var ids: Array[int] = _by_item.get(item, [] as Array[int])
+	ids.erase(int(row["id"]))
+	if ids.is_empty():
+		_by_item.erase(item)
+
+
+# Rebuilds [member _by_item] from [member _records], in id order.
+func _reindex() -> void:
+	_by_item.clear()
+	for id: int in _sorted_ids():
+		_index(_records[id])
 
 
 func _sorted_ids() -> Array[int]:
