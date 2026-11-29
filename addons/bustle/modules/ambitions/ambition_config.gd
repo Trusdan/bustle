@@ -26,8 +26,10 @@ const SETTING := "bustle/simulation/ambitions"
 ## The default library, with its circumstance, input and fact names:
 ## [br]- [code]save_money[/code]: greed 1.0, diligence 0.4, greed at least 50; done when
 ## [code]wallet[/code] reaches 2000 (abstract units: the host sets real amounts).
-## [br]- [code]get_promoted[/code]: diligence 1.0, boldness 0.4; needs [code]has_role[/code]; done
-## on [code]promotion_granted[/code]; moot on [code]role_lost[/code].
+## [br]- [code]get_promoted[/code]: diligence 1.0, boldness 0.4; needs [code]has_promotion_path[/code]
+## (a career with a next rank; the next rank's skill minimum isn't needed yet); done on each
+## [code]promotion_granted[/code]; moot on [code]role_lost[/code] or [code]no_promotion_path[/code]
+## (the top rank, or the career lost). [BustleCareers] fills all three career facts.
 ## [br]- [code]court_someone[/code]: sociability 1.0, boldness 0.3; needs
 ## [code]has_court_target[/code]; done when [code]court_opinion[/code] reaches 75 and
 ## [code]court_friend[/code] holds; moot on [code]court_target_gone[/code].
@@ -46,7 +48,8 @@ const SETTING := "bustle/simulation/ambitions"
 ## 1.0, boldness 0.4, greed at least 50; needs [code]can_open_business[/code]; done on
 ## [code]business_opened[/code]; moot on [code]cannot_open_business[/code]. All three are the host's
 ## facts: Bustle opens no business, takes no money and assigns no property.
-## [br]Boosts: saving and promotion ×1.5 to [code]work[/code] (saving ×1.3 to [code]trade[/code]);
+## [br]Boosts: saving and promotion ×1.5 to [code]work[/code] (saving ×1.3 to [code]trade[/code],
+## promotion ×2 to [code]train[/code], toward any option);
 ## courting ×2 to [code]visit[/code], [code]converse[/code] and [code]gift[/code] toward the one
 ## courted ([code]court_target[/code]); settling ×2 to [code]help[/code], [code]gift[/code] and
 ## [code]converse[/code] toward the rival ([code]rival[/code]); leaving ×1.5 to [code]explore[/code];
@@ -56,10 +59,10 @@ static func default_templates() -> Array[BustleAmbitionDef]:
 	var save := BustleAmbitionDef.make(&"save_money", {&"greed": 1.0, &"diligence": 0.4}, [], &"wallet", 2000.0)
 	save.min_sliders = {&"greed": 50.0}
 	save.boosts = {&"work": 1.5, &"trade": 1.3}
-	var promote := BustleAmbitionDef.make(&"get_promoted", {&"diligence": 1.0, &"boldness": 0.4}, [&"has_role"])
+	var promote := BustleAmbitionDef.make(&"get_promoted", {&"diligence": 1.0, &"boldness": 0.4}, [&"has_promotion_path"])
 	promote.done_fact = &"promotion_granted"
-	promote.moot_facts = [&"role_lost"]
-	promote.boosts = {&"work": 1.5}
+	promote.moot_facts = [&"role_lost", &"no_promotion_path"]
+	promote.boosts = {&"work": 1.5, &"train": 2.0}
 	var court := BustleAmbitionDef.make(&"court_someone", {&"sociability": 1.0, &"boldness": 0.3}, [&"has_court_target"],
 		&"court_opinion", 75.0)
 	court.done_facts = [&"court_friend"]

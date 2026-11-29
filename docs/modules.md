@@ -43,4 +43,4 @@ The trace is what the session logs on the timeline when the module is on.
 - **`health/`:** a demo health port where settler C is ill from day 5 to day 8. `BustleHealthBehaviour` adds its thoughts and inputs, and gates every brain. Trace: `health`.
 - **`director/`:** `enable_director()` with the small neutral story deck, beside the fixed cold snap. Trace: `director`, `effect`.
 
-`ambitions` and `careers` are listed separately: with careers off, the ambition still starts but has no promotion to complete it.
+`ambitions` and `careers` are listed separately: with careers off, the ambition doesn't start, since nothing gives the agent a rank to reach.

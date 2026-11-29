@@ -88,6 +88,22 @@ const PROMOTION_GRANTED = &"promotion_granted"
 
 The fact `fill_inputs()` sets after a granted promotion.
 
+### `HAS_PROMOTION_PATH`
+
+```gdscript
+const HAS_PROMOTION_PATH = &"has_promotion_path"
+```
+
+The fact `fill_inputs()` sets while the agent has a next rank to be promoted to (`has_promotion_path()`).
+
+### `NO_PROMOTION_PATH`
+
+```gdscript
+const NO_PROMOTION_PATH = &"no_promotion_path"
+```
+
+The fact `fill_inputs()` sets while the agent has no next rank: no career, or the top rank.
+
 ## Properties
 
 ### `roster`
@@ -302,13 +318,21 @@ func reset_window(id: StringName) -> bool
 
 Starts `id`'s review window afresh without reviewing it, for a host that decides a break (a long leave, a closed season) should not join the working days before it to those after it. The days scored in the current window and its pinned period are dropped: `performance()` is NAN and `window_period()` is empty until the next working day `update()` or `update_in_period()` closes, which starts a new window (and may pin that call's period). Nothing is reviewed and no signal fires. The career, rank, wage, `since_of()`, the last closed day (so no closed day is scored again) and a granted promotion's `PROMOTION_GRANTED` are kept. Bustle never calls this itself and has no length of break: without it, days off pause the window, as `update()` says. Only closed days are dropped: call `update()` up to the break first, or working days before it that weren't closed yet are scored into the new window. True when `id` has a career, including when its window is already empty; false, changing nothing, when it has none.
 
+### `has_promotion_path`
+
+```gdscript
+func has_promotion_path(id: StringName) -> bool
+```
+
+True when `id` has a career and its track has a rank above the agent's current one. The next rank's skill minimum doesn't count here: a review still needs it before a promotion is granted (`can_hold()`). False with no career (a job with no track) or at the top rank.
+
 ### `fill_inputs`
 
 ```gdscript
 func fill_inputs(id: StringName, inputs: Dictionary) -> void
 ```
 
-Sets `PROMOTION_GRANTED` to true in `inputs` (an ambition's facts) from a granted promotion of `id` until its next review, so an ambition to be promoted completes.
+Sets `PROMOTION_GRANTED` to true in `inputs` (an ambition's facts) from a granted promotion of `id` until its next review, so an ambition to be promoted completes. Also sets `HAS_PROMOTION_PATH` to `has_promotion_path()` and `NO_PROMOTION_PATH` to its opposite, both on every call, so a reused dictionary never keeps a stale path.
 
 ### `export_state`
 

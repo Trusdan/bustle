@@ -23,7 +23,7 @@ func test_the_highest_scoring_eligible_template_is_assigned_at_once() -> void:
 	var a := _ambitions(&"a")
 	assert_eq(a.update(0, _person({&"greed": 90.0, &"diligence": 70.0}))["id"], "save_money", "greedy and diligent: 0.48")
 	assert_eq(_events, [[&"a", &"save_money", {"id": "save_money", "since": 0, "progress": 0.0, "target": "", "last_target": ""}, "started"]], "at spawn, no waiting")
-	assert_eq(_pick({&"diligence": 100.0}, {"has_role": true}), &"get_promoted", "a worker: 0.5")
+	assert_eq(_pick({&"diligence": 100.0}, {"has_role": true, "has_promotion_path": true}), &"get_promoted", "a worker: 0.5")
 	assert_eq(_pick({&"diligence": 100.0}), &"save_money", "without a role, promotion doesn't suit: saving's 0.2 is the best left")
 	assert_eq(_pick({&"greed": 40.0, &"diligence": 100.0}), &"leave_settlement", "too little greed to save: 3 left eligible, all at 0 or less")
 	assert_eq(_pick({&"sociability": 100.0}, {"has_court_target": true, "has_rival": true}), &"court_someone", "0.5 over settling's 0.2")
@@ -79,8 +79,8 @@ func test_completion_is_causal_and_nothing_is_given_up() -> void:
 	assert_eq(b.update(10 + 20 * DAY, greedy, {"wallet": 3000.0}), {}, "and while its target is still met, saving isn't eligible")
 	config.find(&"save_money").next = &"get_promoted"
 	var c := BustleAmbitions.new(&"c", config)
-	c.update(0, greedy, {"wallet": 0.0, "has_role": true})
-	assert_eq(c.update(1, greedy, {"wallet": 2000.0, "has_role": true})["id"], "get_promoted", "its next template, when eligible")
+	c.update(0, greedy, {"wallet": 0.0, "has_role": true, "has_promotion_path": true})
+	assert_eq(c.update(1, greedy, {"wallet": 2000.0, "has_role": true, "has_promotion_path": true})["id"], "get_promoted", "its next template, when eligible")
 
 
 func test_an_impossible_ambition_ends_moot_and_another_starts_at_once() -> void:
@@ -150,7 +150,7 @@ func _run() -> Array:
 	for id: StringName in agents:
 		states[id] = _ambitions(id)
 	for day in 30:
-		var inputs := {"wallet": float(day * 150), "has_role": true, "promotion_granted": day == 12,
+		var inputs := {"wallet": float(day * 150), "has_role": true, "has_promotion_path": true, "promotion_granted": day == 12,
 			"has_court_target": day < 20, "court_opinion": 50.0 + day, "court_target_gone": day >= 20}
 		for id: StringName in [&"saver", &"worker", &"suitor"]:
 			states[id].update(day * DAY, agents[id], inputs)
