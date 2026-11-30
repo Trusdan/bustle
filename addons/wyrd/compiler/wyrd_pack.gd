@@ -6,6 +6,8 @@ extends RefCounted
 ## @experimental
 ## Statement lookup uses the merged schema, so a quest can read facts declared
 ## in another file of the same pack. [code]wyrd_commands.json[/code] is optional.
+## [param signatures] on [method compile] supplies host functions. Null, the
+## default, uses built-in signatures only, which is what [code]wyrd check[/code] does.
 
 static func compile(
 	files: PackedStringArray,
@@ -16,7 +18,8 @@ static func compile(
 	note_path: String = "",
 	skip_commands_note: bool = false,
 	secrecy_tiers: PackedStringArray = PackedStringArray(),
-	pressure_tiers: PackedStringArray = PackedStringArray()
+	pressure_tiers: PackedStringArray = PackedStringArray(),
+	signatures: WyrdSignatures = null
 ) -> WyrdLinkedPack:
 	var parsed: Array = []
 	for path in _unique(files):
@@ -55,7 +58,7 @@ static func compile(
 		var tree: WyrdNode = row["tree"]
 		var source: WyrdSource = row["source"]
 		tree.schema = merged
-		var file := WyrdStatements.new().compile(source, tree, diagnostics, events)
+		var file := WyrdStatements.new().compile(source, tree, diagnostics, events, signatures)
 		units.append({
 			"file": file,
 			"hash": WyrdExport.hash_text(source.text),

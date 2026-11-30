@@ -242,7 +242,13 @@ func register_adapter(base: Script, adapter: RefCounted) -> void:
 	_runtime.register_adapter(base, adapter)
 
 
-## Registers a host callable. Returns false when the callable is missing or the name is already used. [code]exists[/code], [code]attr[/code], [code]role[/code], [code]quest[/code], [code]stage[/code], and [code]seen[/code] are reserved and have no reader.
+## Registers a host callable for the next [method load_content].
+## Returns false when the callable is missing, the name is already registered, or the name is a built-in.
+## A built-in cannot be replaced. That includes the reserved names [code]exists[/code], [code]attr[/code], [code]role[/code], [code]quest[/code], [code]stage[/code], and [code]seen[/code], which still have no reader.
+## A matching signature reports that the name is already registered. A different signature reports that it does not match.
+## [param arg_types] and [param return_type] are [code].wyrd[/code] type names. Each call is checked for count and type the same way a built-in is. Named arguments use [code]arg0[/code], [code]arg1[/code], and so on.
+## Register before [method load_content]. Content already loaded is not recompiled. The next [method load_content] sees every function registered so far. [method WyrdRoles.define] and a [method load_state] eligibility recompile use the same set.
+## [code]wyrd check[/code], including [code]--strict[/code], does not see host functions. A call to one is still [code]E_UNKNOWN_FUNCTION[/code].
 func register_function(name: StringName, fn: Callable, arg_types: Array, return_type: StringName) -> bool:
 	return _runtime.register_function(name, fn, arg_types, return_type)
 

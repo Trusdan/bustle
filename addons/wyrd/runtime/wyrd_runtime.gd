@@ -276,6 +276,13 @@ func adapter(base: Script) -> RefCounted:
 	return _adapters[base.resource_path] as RefCounted
 
 
+## Registers a host callable for the next [method load_content].
+## Returns false when the callable is missing, the name is already registered, or the name is a built-in.
+## A built-in cannot be replaced. That includes the reserved names [code]exists[/code], [code]attr[/code], [code]role[/code], [code]quest[/code], [code]stage[/code], and [code]seen[/code], which still have no reader.
+## A matching signature reports that the name is already registered. A different signature reports that it does not match.
+## [param arg_types] and [param return_type] are [code].wyrd[/code] type names. Each call is checked for count and type the same way a built-in is. Named arguments use [code]arg0[/code], [code]arg1[/code], and so on.
+## Register before [method load_content]. Content already loaded is not recompiled. The next [method load_content] sees every function registered so far. [method WyrdRoles.define] and a [method load_state] eligibility recompile use the same set.
+## [code]wyrd check[/code], including [code]--strict[/code], does not see host functions. A call to one is still [code]E_UNKNOWN_FUNCTION[/code].
 func register_function(name: StringName, fn: Callable, arg_types: Array, return_type: StringName) -> bool:
 	if not fn.is_valid():
 		push_error("WyrdRuntime.register_function: \"%s\" has no callable" % String(name))
@@ -295,6 +302,10 @@ func register_function(name: StringName, fn: Callable, arg_types: Array, return_
 		return false
 	_functions[name] = fn
 	return true
+
+
+func _function_signatures() -> WyrdSignatures:
+	return _signatures
 
 
 ## [param fn] receives [code](agent, groups)[/code] and returns the precedence list.
@@ -540,7 +551,10 @@ func load_content(manifest: WyrdContentManifest) -> WyrdLoadReport:
 		commands,
 		report.diagnostics,
 		note,
-		skip_note
+		skip_note,
+		PackedStringArray(),
+		PackedStringArray(),
+		_signatures
 	)
 	if report.diagnostics.has_errors():
 		_warn_deprecated_keywords(report.diagnostics)
