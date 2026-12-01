@@ -67,14 +67,24 @@ func evaluate(library: BustleGoalLibrary, context: BustleScoreContext, config: B
 ## Sorts [param candidates] in place into the stable order [method evaluate] uses.
 ## @experimental
 static func sort(candidates: Array[BustleCandidate]) -> void:
-	candidates.sort_custom(func(a: BustleCandidate, b: BustleCandidate) -> bool:
-		if a.band != b.band:
-			return a.band > b.band
-		if a.selection_score != b.selection_score:
-			return a.selection_score > b.selection_score
-		if a.goal_id != b.goal_id:
-			return String(a.goal_id) < String(b.goal_id)
-		return String(a.option_id) < String(b.option_id))
+	# Already in strict order (each candidate strictly before the next) is the only sorted order of
+	# these candidates, so sorting again would change nothing. Candidates are often passed back in
+	# order (a band of an evaluated list), and the check is cheaper than the sort.
+	for i: int in range(1, candidates.size()):
+		if not _before(candidates[i - 1], candidates[i]):
+			candidates.sort_custom(_before)
+			return
+
+
+# The order of [method sort]: band (highest first), selection score (highest first), goal id, option id.
+static func _before(a: BustleCandidate, b: BustleCandidate) -> bool:
+	if a.band != b.band:
+		return a.band > b.band
+	if a.selection_score != b.selection_score:
+		return a.selection_score > b.selection_score
+	if a.goal_id != b.goal_id:
+		return String(a.goal_id) < String(b.goal_id)
+	return String(a.option_id) < String(b.option_id)
 
 
 ## The eligible candidates of the highest band that has any, in stable order. Empty when none is

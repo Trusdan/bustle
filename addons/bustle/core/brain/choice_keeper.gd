@@ -32,6 +32,9 @@ var cooldowns: Dictionary[StringName, int] = {}
 ## Goal id → the game minute it last failed.
 var failed_at: Dictionary[StringName, int] = {}
 
+# The scorer [method _pick] chooses with. It keeps no state, so one serves every pick.
+var _scorer := BustleUtilityScorer.new()
+
 
 ## Chooses from [param candidates] (from [method BustleUtilityScorer.evaluate]) at
 ## [param now_minutes], remembers the choice, and returns it.
@@ -118,7 +121,7 @@ func import_state(saved: Dictionary) -> void:
 
 
 func _pick(candidates: Array[BustleCandidate], config: BustleScoringConfig, rng: RandomNumberGenerator) -> BustleCandidate:
-	return BustleUtilityScorer.new().choose(candidates, config, rng)
+	return _scorer.choose(candidates, config, rng)
 
 
 static func _plain(source: Dictionary[StringName, int]) -> Dictionary:

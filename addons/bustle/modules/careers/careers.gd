@@ -256,6 +256,10 @@ func update_in_period(id: StringName, now: int, period: StringName, mood: Object
 		var def: BustleCareerDef = _defs[info["career"]]
 		var day: int = int(info["closed"]) + 1
 		var closes := (day + 1) * 1440
+		# A day can't close before its own end, and closes is never earlier: until then nothing
+		# below would change, so the day's schedule isn't read.
+		if now < closes:
+			break
 		var blocks := 0
 		for occurrence: Dictionary in schedule.occurrences(day):
 			if (occurrence["block"] as BustleScheduleBlock).activity == def.activity:
