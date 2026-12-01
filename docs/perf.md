@@ -252,6 +252,52 @@ Measured (2026-11-29, Godot 4.7.2 headless, Linux cloud machine, 2 vCPU Intel Xe
 | `stolen_goods_held_by` | 55.6 µs | 26.9 µs |
 | Both | 67.7 µs | 28.4 µs |
 
+### The 1.1 load's LIGHT think
+
+What one LIGHT agent's think costs under the 1.1 load, and what was cut from it. A LIGHT agent thinks once a real second, so 40 of them make about two thirds of a think a frame. The profile times each call of the bench's senses provider alone, then the brain's tick, for every LIGHT agent over 40 game minutes, after ten warm-up minutes. It's a scratch script, not a bench: medians of three runs, 2026-12-01, the same machine as the table below.
+
+| Per LIGHT think | Before | After |
+| --- | --- | --- |
+| The brain's tick (scoring the 9 goals, choosing, running the step) | 199.6 µs | 173.9 µs |
+| Trade filler (`BustleTradeTargets.fill`) | 51.9 µs | 29.7 µs |
+| Crime trace: `stolen_goods_held_by` | 27.4 µs | 26.9 µs |
+| Career by period (`update_in_period`) | 15.8 µs | 4.4 µs |
+| Job board refusal (most of it is the bench's own health port) | 15.6 µs | 15.3 µs |
+| Health goal inputs (seek, rest, fetch) | 12.0 µs | 11.8 µs |
+| Ambition update | 8.7 µs | 8.6 µs |
+| The bench's own senses | 7.3 µs | 7.1 µs |
+| Crime trace: `deed_of_item`, aspiration award, `window_period` | 5.7 µs | 5.5 µs |
+| **Total** | **344.0 µs** | **283.1 µs** |
+
+Inside the brain's tick, before: scoring the candidates took about 120 µs. Of that, checking each consideration's input name was about 20 µs, the ambition boost about 2 µs a goal, and making the candidates and sorting them the rest. Choosing took about 32 µs, most of it sorting the same candidates again. Starting the intent took about 10 µs. These were timed inside the brain, so they carry some timer overhead.
+
+What changed, all inside `addons/bustle/`, with the same decisions, thoughts, saves and timelines:
+
+- **The input-name check** (`BustleInputs.is_valid_input`) remembers each key's answer. The answer depends only on the key, and the memory starts again past 4096 keys.
+- **The scorer's sort** leaves a list alone when it's already in strict order, which is the only sorted order of those candidates. The choice keeper's re-sorts of an ordered band are now a check. The keeper also reuses one scorer instead of making one for each pick.
+- **The ambition boost** reads the ambitions project setting last. Every check before it only reads, so the answer is the same, and most goals return before the setting is read.
+- **The trade filler** reads the installed skills and the line once per fill, and reuses the level it has just read when picking a target.
+- **The career update by period** stops before reading the next day's schedule while that day can't have closed (before its midnight).
+
+**Not cut, and why.** `stolen_goods_held_by` still asks the property port about each traced item, since the port doesn't say when an item changes hands. Most of the job board refusal is the bench's own health port. The rest of the scoring is GDScript work per candidate (the candidate, its reasons, the curves), and the reasons are part of what a think returns.
+
+Before (build `0d2c5517`) and after, five runs of each load, run alternately on one machine (machine: Linux 24.04, Intel(R) Xeon(R) Processor @ 2.10GHz, 2 logical processors, Godot 4.7.2-stable (official)). Medians of 5, with the lowest and highest:
+
+| Number | Default, before | Default, after | 1.1 load, before | 1.1 load, after | Budget |
+| --- | --- | --- | --- | --- | --- |
+| perception average ms | 0.651 (0.582–0.682) | 0.647 (0.617–0.707) | 0.668 (0.647–0.695) | 0.634 (0.620–0.736) | 1.0 |
+| perception p99 ms | 1.249 (1.012–1.901) | 1.349 (1.293–1.395) | 1.572 (1.242–2.064) | 1.357 (1.164–1.963) | 2.0 |
+| rings LIGHT average ms | 0.122 (0.121–0.134) | 0.124 (0.106–0.126) | 0.123 (0.122–0.135) | 0.114 (0.112–0.131) | 0.3 |
+| rings OFF_SCREEN average ms | 0.194 (0.185–0.209) | 0.194 (0.182–0.208) | 0.194 (0.188–0.217) | 0.190 (0.185–0.219) | 0.5 |
+| population FULL average ms | 0.235 (0.223–0.246) | 0.216 (0.203–0.251) | 0.524 (0.488–0.597) | 0.428 (0.416–0.504) | 1.0 |
+| population FULL p99 ms | 0.624 (0.527–0.727) | 0.553 (0.503–0.715) | 1.393 (1.326–1.883) | 1.136 (1.042–1.518) | 2.0 |
+| population LIGHT average ms | 0.126 (0.120–0.133) | 0.116 (0.111–0.136) | **0.269 (0.255–0.306)** | **0.222 (0.217–0.261)** | 0.3 |
+| population OFF_SCREEN average ms | 0.202 (0.176–0.212) | 0.190 (0.185–0.225) | 0.205 (0.198–0.243) | 0.194 (0.189–0.222) | 0.5 |
+| population save B per agent | 546 | 546 | 872 | 872 | 2048 |
+| population stuck spells | 0 | 0 | 0 | 0 | 0 |
+
+The 1.1 load's LIGHT median falls by about 17% (0.269 to 0.222 ms), and FULL, which runs the same think, by about 18%. The default load's medians are the same or lower, within the run-to-run range.
+
 ## Reference machine
 
 **The reference machine is a GitHub-hosted `windows-latest` runner,** run by `.github/workflows/perf-windows.yml`. The maintainer's PC is no longer needed: anyone with access to the repository can start a reference run.

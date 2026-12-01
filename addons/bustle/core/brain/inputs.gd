@@ -18,11 +18,30 @@ const HEALTH_NAMES: PackedStringArray = ["pain", "needs_care"]
 ## The input [code]mood[/code] the scorer's mood curves read (0 to 100). Not a family.
 const MOOD := &"mood"
 
+# How many keys [method is_valid_input] remembers before it starts again.
+const _VALID_CACHE_SIZE := 4096
+# Key → whether it's a well-formed input, as [method _check_input] answered.
+static var _valid_cache: Dictionary[StringName, bool] = {}
+
 
 ## True when [param key] is a well-formed input: [code]health[/code] (alone or with one of
 ## [constant HEALTH_NAMES]), [code]mood[/code], or a family followed by one or more dot-separated
 ## names of lower-case letters, digits and underscores.
 static func is_valid_input(key: StringName) -> bool:
+	# The answer depends only on the key (the families and names are constants), so each key's is
+	# remembered. The memory is bounded: past [constant _VALID_CACHE_SIZE] keys it starts again.
+	var known: Variant = _valid_cache.get(key)
+	if known != null:
+		return known
+	if _valid_cache.size() >= _VALID_CACHE_SIZE:
+		_valid_cache.clear()
+	var valid := _check_input(key)
+	_valid_cache[key] = valid
+	return valid
+
+
+# The check [method is_valid_input] remembers the answer of.
+static func _check_input(key: StringName) -> bool:
 	var text := String(key)
 	if text == "health" or key == MOOD:
 		return true

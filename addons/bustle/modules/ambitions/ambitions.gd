@@ -162,13 +162,17 @@ func is_eligible(def: BustleAmbitionDef, now: int, personality: BustlePersonalit
 ## [member BustleAmbitionConfig.never_boost] goal, or, for a template with a target, when it has no
 ## target right now or the option isn't that target.
 func boost(goal_id: StringName, option_id: StringName = &"") -> float:
-	if _active.is_empty() or _locked or (is_locked.is_valid() and _Warn.as_bool(is_locked.call(agent_id), false, "BustleAmbitions.is_locked")) or not enabled or not BustleAmbitionConfig.allowed() or config.never_boost.has(goal_id):
+	if _active.is_empty() or _locked or (is_locked.is_valid() and _Warn.as_bool(is_locked.call(agent_id), false, "BustleAmbitions.is_locked")) or not enabled or config.never_boost.has(goal_id):
 		return 1.0
 	var def := config.find(StringName(_active["id"]))
 	if def == null or not def.enabled or not def.boosts.has(goal_id):
 		return 1.0
 	var target := str(_active.get("target", ""))
 	if def.target_input != &"" and (target == "" or String(option_id) != target):
+		return 1.0
+	# Read last: most goals aren't boosted, and the project setting is the dearest check. Every
+	# check before it only reads, so the order doesn't change the answer.
+	if not BustleAmbitionConfig.allowed():
 		return 1.0
 	var mult := def.boosts[goal_id]
 	return mult if is_finite(mult) and mult >= 0.0 else 1.0
